@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ihab.goals3d.ScreensShot" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-05T13:45:02" hostname="runnervm5g69j" time="16.664">
+  <properties/>
+  <testcase name="stages" classname="com.ihab.goals3d.ScreensShot" time="13.364"/>
+  <testcase name="add" classname="com.ihab.goals3d.ScreensShot" time="0.688"/>
+  <testcase name="log" classname="com.ihab.goals3d.ScreensShot" time="0.473"/>
+  <testcase name="full" classname="com.ihab.goals3d.ScreensShot" time="0.551"/>
+  <testcase name="home" classname="com.ihab.goals3d.ScreensShot" time="0.414"/>
+  <testcase name="plan" classname="com.ihab.goals3d.ScreensShot" time="0.364"/>
+  <testcase name="goals" classname="com.ihab.goals3d.ScreensShot" time="0.355"/>
+  <testcase name="settings" classname="com.ihab.goals3d.ScreensShot" time="0.455"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
