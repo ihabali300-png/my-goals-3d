@@ -1,2 +1,1 @@
--keepclassmembers class com.ihab.goals3d.** { @android.webkit.JavascriptInterface <methods>; }
--keep class com.ihab.goals3d.StageBridge { *; }
+# no special rules

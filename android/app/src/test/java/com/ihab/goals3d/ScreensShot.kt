@@ -30,6 +30,10 @@ class ScreensShot {
     private fun shot(name: String, content: @Composable () -> Unit) =
         captureRoboImage("build/screens/$name.png") { GoalsTheme { Box(Modifier.fillMaxSize().background(C.bg)) { content() } } }
 
+    @Test fun stages() {
+        val ps = listOf(0.0, .3, .7, 1.0)
+        for (g in 0..2) for (p in ps) shot("s-$g-${(p * 100).toInt()}") { Stage3D(g, p) }
+    }
     @Test fun home() = shot("1-home") { HomeScreen(st, 0, {}) {} }
     @Test fun add() = shot("2-add") { AddScreen(st, null, {}, {}) { _, _, _ -> } }
     @Test fun plan() = shot("3-plan") { PlanScreen(st) {} }

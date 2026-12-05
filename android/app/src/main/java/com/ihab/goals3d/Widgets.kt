@@ -214,49 +214,6 @@ private fun StepButton(label: String, onClick: () -> Unit) {
     ) { Text(label, fontSize = 26.sp, color = C.lime, fontWeight = FontWeight.Bold) }
 }
 
-// ---------------- 3D stage ----------------
-
-@SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
-@Composable
-fun Stage3D(goal: Int, progress: Double, modifier: Modifier = Modifier) {
-    // Latest values, read by the page once it has loaded.
-    val latest = remember { doubleArrayOf(0.0, 0.0, 0.0) } // goal, progress, ready
-    latest[0] = goal.toDouble(); latest[1] = progress
-    Box(modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(16.dp)).background(C.bg)) {
-        AndroidView(
-            factory = { ctx ->
-                WebView(ctx).apply {
-                    setBackgroundColor(AColor.parseColor("#0b1410"))
-                    settings.javaScriptEnabled = true
-                    settings.allowFileAccess = true
-                    isVerticalScrollBarEnabled = false
-                    isHorizontalScrollBarEnabled = false
-                    overScrollMode = WebView.OVER_SCROLL_NEVER
-                    setOnTouchListener { v, e ->
-                        if (e.action == MotionEvent.ACTION_DOWN) v.parent?.requestDisallowInterceptTouchEvent(true)
-                        false
-                    }
-                    webViewClient = object : WebViewClient() {
-                        override fun onPageFinished(view: WebView, url: String) {
-                            latest[2] = 1.0
-                            view.evaluateJavascript("show(${latest[0].toInt()},${latest[1]})", null)
-                        }
-                    }
-                    loadUrl("file:///android_asset/stage.html")
-                }
-            },
-            update = { web -> if (latest[2] > 0) web.evaluateJavascript("show($goal,$progress)", null) },
-            modifier = Modifier.matchParentSizeCompat()
-        )
-        Text(
-            "👆 اسحب عشان تلف المجسم", color = C.soft, fontSize = 12.sp,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)
-        )
-    }
-}
-
-private fun Modifier.matchParentSizeCompat(): Modifier = this.fillMaxWidth().height(300.dp)
-
 @Composable
 fun Dot(color: Color) = Box(Modifier.size(10.dp).clip(CircleShape).background(color))
 
