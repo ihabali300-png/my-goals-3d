@@ -144,7 +144,7 @@ fun buildRing(p: Double): Model {
         f += octa(.32, 1.32, 1.2, c(0xE0FBFF), Mat.GLOW)
         f += cylinder(.16, .22, .18, 0.0, 1.08, 0.0, c(0xF5C542), Mat.METAL)
     }
-    return Model(f, { v, ry -> v.rotY(ry).rotX(.12) + V3(0.0, 1.25, 0.0) })
+    return Model(f, { v, ry -> v.rotY(ry).rotX(.12) * .8 + V3(0.0, 1.05, 0.0) })
 }
 
 fun buildHouse(p: Double): Model {

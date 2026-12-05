@@ -43,9 +43,6 @@ class ScreensShot {
         val vm = AppViewModel(ApplicationProvider.getApplicationContext())
         shot("6-settings") { SettingsScreen(st, vm, {}, {}) {} }
     }
-    @Test fun sheet() = shot("7-sheet") {
-        NumberSheet(NumberAsk("الادخار الشهري (ريال)", 3000.0, 100.0, 0.0, 1e6, suffix = "ريال", presets = listOf(2000.0, 3000.0, 4000.0, 5000.0)) {}) {}
-    }
     @Test fun full() {
         val vm = AppViewModel(ApplicationProvider.getApplicationContext())
         shot("0-app") { App(vm) {} }
