@@ -23,12 +23,20 @@ jobs:
           gradle-version: '8.7'
       - name: Build
         working-directory: android
-        run: gradle assembleRelease --no-daemon
+        run: gradle assembleRelease --no-daemon --stacktrace
       - name: Rename
         run: cp android/app/build/outputs/apk/release/app-release.apk MyGoals3D.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyGoals3D
+          path: MyGoals3D.apk
       - uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
         with:
           tag_name: v${{ github.run_number }}
           name: أهدافي ${{ github.run_number }}
           make_latest: true
           files: MyGoals3D.apk
+          body: |
+            📱 أهدافي — تطبيق أندرويد Native (Kotlin + Material 3)
+            ${{ github.event.head_commit.message }}
