@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1410">
+<title>أهدافي 3D</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1410;--card:#132019;--card2:#1a2b22;--line:#26402f;--ink:#e8f5ec;--soft:#9fb8a8;--lime:#a3e635;--limeInk:#132006;--red:#ff6b57;--gold:#f5c542;--sky:#7dd3fc}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:Cairo,sans-serif;line-height:1.25;margin:0}
+h2{font-size:22px;margin-bottom:10px}h3{font-size:18px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+header h1{font-size:21px;flex:1}
+.ib{position:relative;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.badge{position:absolute;top:-4px;left:-4px;min-width:18px;height:18px;border-radius:4px;background:var(--red);color:#fff;font:700 12px/18px Cairo;display:none}
+.sync{width:10px;height:10px;border-radius:50%;background:var(--soft)}.sync.ok{background:var(--lime)}.sync.wait{background:var(--gold)}.sync.off{background:var(--red)}
+main{padding:16px;max-width:720px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.stage{position:relative;height:300px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#1d3326,#0b1410 75%);touch-action:pan-y}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:var(--soft);pointer-events:none}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.chip{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:700 16px Cairo;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--lime);color:var(--limeInk);border-color:var(--lime)}
+.big{font:800 34px Cairo;color:var(--lime);line-height:1.1}
+.row{display:flex;align-items:center;gap:10px}.row>div{flex:1}
+.bar{height:10px;border-radius:5px;background:var(--card2);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--lime);width:0;transition:width .5s}
+.goal{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.goal:last-child{border:0}
+.goal .em{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--card2);border:2px solid var(--line)}
+.goal.done .em{border-color:var(--lime)}.goal.now .em{border-color:var(--gold)}
+.note{font-size:14px;color:var(--soft)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{min-height:96px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 17px Cairo;cursor:pointer;display:grid;place-items:center;gap:2px;padding:10px}
+.tile span{font-size:30px;line-height:1}.tile.main{grid-column:1/-1;background:var(--lime);color:var(--limeInk);border:0;min-height:72px;grid-template-columns:auto auto;gap:10px}
+.back{background:none;border:0;color:var(--lime);font:600 16px "IBM Plex Sans Arabic";min-height:44px;padding:0;cursor:pointer;margin-bottom:6px}
+.btn{font:700 17px Cairo;min-height:50px;padding:0 20px;border-radius:14px;border:0;background:var(--lime);color:var(--limeInk);cursor:pointer;width:100%;margin-top:12px}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.cell{background:var(--card2);border:1px solid var(--line);border-radius:12px;min-height:70px;color:var(--ink);font:800 19px Cairo;cursor:pointer;padding:6px 4px;line-height:1.3}
+.cell small{display:block;font:400 12px "IBM Plex Sans Arabic";color:var(--soft)}
+input[type=text],input[type=date],input[type=url],textarea{width:100%;font:16px "IBM Plex Sans Arabic";background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;color-scheme:dark}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:12px}
+summary{list-style:none;cursor:pointer;padding:14px 16px;font:700 17px Cairo;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}summary:after{content:"＋";margin-inline-start:auto;color:var(--lime)}details[open] summary:after{content:"－"}
+details>div{padding:0 16px 14px}
+.rec{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rec b{font:800 19px Cairo;color:var(--lime)}.rec .d{flex:1}.rec button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:18px;cursor:pointer}
+.rec button.sure{background:var(--red);color:#fff}
+.tl{position:relative;padding-inline-start:26px}.tl:before{content:"";position:absolute;inset-inline-start:9px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl>div{position:relative;margin:0 0 14px}.tl>div:before{content:"";position:absolute;inset-inline-start:-22px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--card2);border:2px solid var(--lime)}
+.tl>div.ok:before{background:var(--lime)}
+.chart{width:100%;height:200px;display:block}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));right:16px;left:16px;margin:auto;max-width:460px;background:var(--lime);color:var(--limeInk);border-radius:14px;padding:12px 16px;font-weight:700;z-index:20;display:none}
+.sheet{position:fixed;inset:0;background:#000a;z-index:15;display:none;align-items:flex-end}.sheet.on{display:flex}
+.panel{background:var(--card);width:100%;max-width:720px;margin:0 auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.wheel{height:250px;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:12px;background:var(--bg);margin:10px 0;scrollbar-width:none}
+.wheel::-webkit-scrollbar{display:none}
+.wheel div{height:50px;display:grid;place-items:center;scroll-snap-align:center;font:800 24px Cairo;color:var(--soft)}.wheel div.sel{color:var(--lime)}
+.wheel .pad{scroll-snap-align:none}
+.prow{display:flex;gap:10px;align-items:center}.prow h3{flex:1;text-align:left}
+.done{width:auto;margin:0;min-height:44px}
+.empty{text-align:center;color:var(--soft);padding:20px 0}
+</style>
+</head>
+<body>
+<header>
+ <h1>🎯 أهدافي</h1>
+ <span class="sync" id="sync" title="الشيت"></span>
+ <button class="ib" id="upd" aria-label="تحديث">⟳<span class="badge" id="badge">1</span></button>
+</header>
+<main>
+
+<section class="view on" id="v-home">
+ <div class="card">
+  <div class="stage" id="stage"><div class="hint">👆 اسحب عشان تلف المجسم</div></div>
+  <div class="chips" id="chips">
+   <button class="chip" data-g="0" aria-pressed="true">💍 الجواز</button>
+   <button class="chip" data-g="1" aria-pressed="false">🏠 البيت</button>
+   <button class="chip" data-g="2" aria-pressed="false">👓 المحل</button>
+  </div>
+  <div class="row"><div><div class="big" id="gPct">٠٪</div><div class="note" id="gAmt"></div></div><div style="text-align:left"><div class="note">الميعاد المتوقع</div><b id="gEta" style="font:800 19px Cairo"></b></div></div>
+  <div class="bar"><i id="gBar"></i></div>
+  <div class="note" id="gStage"></div>
+ </div>
+ <div class="tiles">
+  <button class="tile main" data-go="add"><span>➕</span>سجّل ادخار الشهر</button>
+  <button class="tile" data-go="plan"><span>📈</span>التقدم</button>
+  <button class="tile" data-go="log"><span>📜</span>السجل</button>
+  <button class="tile" data-go="goals"><span>🎯</span>الأهداف</button>
+  <button class="tile" data-go="set"><span>⚙️</span>الإعدادات</button>
+ </div>
+</section>
+
+<section class="view" id="v-add">
+ <button class="back" data-go="home">→ رجوع</button>
+ <h2 id="addTitle">سجّل ادخار الشهر 💰</h2>
+ <p class="note">المبلغ بيروح لوحده للهدف اللي عليه الدور، ونسبة المحل لو حاططها.</p>
+ <div class="cells"><button class="cell" id="cAmt" style="grid-column:1/-1;min-height:84px"><small>المبلغ (ريال)</small><span style="font-size:30px"></span></button></div>
+ <input type="date" id="aDate">
+ <input type="text" id="aNote" placeholder="ملاحظة (اختياري)">
+ <button class="btn" id="aSave">✓ احفظ</button>
+ <button class="btn ghost" id="aCancel" style="display:none">إلغاء التعديل</button>
+</section>
+
+<section class="view" id="v-plan">
+ <button class="back" data-go="home">→ رجوع</button>
+ <h2>التقدم 📈</h2>
+ <div class="card"><div class="row"><div><div class="note">إجمالي اللي ادخرته</div><div class="big" id="pTotal"></div></div><div style="text-align:left"><div class="note">فاضل للأهداف كلها</div><b id="pLeft" style="font:800 20px Cairo"></b></div></div></div>
+ <div class="card"><h3 style="margin-bottom:12px">🗓️ الخط الزمني المتوقع</h3><div class="tl" id="tl"></div><p class="note" id="tlNote"></p></div>
+ <div class="card"><h3>📊 ادخارك شهر بشهر</h3><canvas class="chart" id="chart"></canvas><p class="note" id="chNote"></p></div>
+</section>
+
+<section class="view" id="v-log">
+ <button class="back" data-go="home">→ رجوع</button>
+ <h2>السجل 📜</h2>
+ <input type="text" id="lq" placeholder="🔍 دوّر بالمبلغ أو الملاحظة أو الشهر">
+ <div class="card" style="margin-top:12px"><div id="list"></div></div>
+</section>
+
+<section class="view" id="v-goals">
+ <button class="back" data-go="home">→ رجوع</button>
+ <h2>الأهداف 🎯</h2>
+ <div class="card" id="goalsList"></div>
+ <details><summary>✏️ تكلفة الأهداف</summary><div>
+  <p class="note">اكتب الأرقام الحقيقية، والمواعيد هتتحسب من جديد.</p>
+  <div class="cells">
+   <button class="cell" id="cWed"><small>💍 الجواز (ريال)</small><span></span></button>
+   <button class="cell" id="cHouse"><small>🏠 البيت (ريال)</small><span></span></button>
+   <button class="cell" id="cShop"><small>👓 المحل (جنيه)</small><span></span></button>
+  </div>
+  <div class="cells">
+   <button class="cell" id="cRate"><small>سعر الريال (جنيه)</small><span></span></button>
+   <button class="cell" id="cPct"><small>نسبة للمحل كل شهر</small><span></span></button>
+   <button class="cell" id="cSaved0"><small>المدخر قبل التطبيق</small><span></span></button>
+  </div>
+ </div></details>
+</section>
+
+<section class="view" id="v-set">
+ <button class="back" data-go="home">→ رجوع</button>
+ <h2>الإعدادات ⚙️</h2>
+ <div class="card">
+  <h3>💵 الادخار الشهري</h3>
+  <div class="cells"><button class="cell" id="cMon" style="grid-column:1/-1"><small>المبلغ اللي ناوي تدّخره كل شهر (ريال)</small><span></span></button></div>
+ </div>
+ <div class="card">
+  <h3>🔔 تذكير يوم القبض</h3>
+  <p class="note" id="remNote"></p>
+  <div class="cells"><button class="cell" id="cDay"><small>يوم القبض</small><span></span></button><button class="cell" id="cHr"><small>الساعة</small><span></span></button><button class="cell" id="cOn"><small>التذكير</small><span></span></button></div>
+ </div>
+ <details><summary>📊 ربط جوجل شيت</summary><div>
+  <p class="note" id="apiNote"></p>
+  <input type="url" id="apiIn" placeholder="رابط الـ Web App بتاع Apps Script" dir="ltr">
+  <button class="btn ghost" id="apiSave">احفظ الرابط وجرّب</button>
+  <button class="btn ghost" id="pull">⬇️ اسحب البيانات من الشيت</button>
+ </div></details>
+ <details><summary>💾 نسخة احتياطية</summary><div>
+  <p class="note">انسخ الكود واحفظه، ولو غيّرت الموبايل الصقه هنا.</p>
+  <button class="btn ghost" id="bkCopy">انسخ الكود</button>
+  <textarea id="bkIn" rows="3" placeholder="الصق الكود هنا"></textarea>
+  <button class="btn ghost" id="bkLoad">استرجع</button>
+ </div></details>
+</section>
+</main>
+
+<div class="sheet" id="sheet"><div class="panel"><div class="prow"><button class="btn done" id="pDone">✓ تم</button><h3 id="pTitle"></h3></div><div class="wheel" id="wheel"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const APP_V=1;
+const API_DEFAULT="";
+const TOKEN="goals3d-ihab";
+const $=id=>document.getElementById(id);
+const AR="٠١٢٣٤٥٦٧٨٩";
+const ar=s=>String(s).replace(/[0-9]/g,d=>AR[d]);
+const fmt=n=>ar(Math.round(n).toLocaleString("en-US"));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const monName=d=>MONTHS[d.getMonth()]+" "+ar(d.getFullYear());
+const GOALS=[{em:"💍",name:"الجواز"},{em:"🏠",name:"البيت"},{em:"👓",name:"المحل"}];
+const DEF={set:{mon:3000,saved0:26000,wed:59000,house:90000,shopEGP:700000,rate:14.8,pct:0,day:1,hr:10,remOn:false,api:""},entries:[],queue:[]};
+let S;
+try{S=JSON.parse(localStorage.getItem("goals3d")||"null")}catch(e){S=null}
+if(!S||!S.set)S=JSON.parse(JSON.stringify(DEF));
+S.set=Object.assign({},DEF.set,S.set);S.entries=S.entries||[];S.queue=S.queue||[];
+const save=()=>{try{localStorage.setItem("goals3d",JSON.stringify(S))}catch(e){}};
+function toast(t){const x=$("toast");x.textContent=t;x.style.display="block";clearTimeout(x._t);x._t=setTimeout(()=>x.style.display="none",2600)}
+
+// ---------- math ----------
+const costs=()=>[S.set.wed,S.set.house,S.set.shopEGP/S.set.rate];
+const sorted=()=>S.entries.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+function pour(fill,c,amt){for(let i=0;i<3&&amt>0;i++){const t=Math.min(Math.max(0,c[i]-fill[i]),amt);fill[i]+=t;amt-=t}if(amt>0)fill[2]+=amt}
+function alloc(){const c=costs(),fill=[0,0,0];pour(fill,c,S.set.saved0);
+ for(const e of sorted()){const sp=fill[0]>=c[0]&&fill[1]>=c[1]?0:e.amount*S.set.pct/100;fill[2]+=sp;pour(fill,c,e.amount-sp)}
+ return fill}
+function project(){const c=costs(),f=alloc(),eta=[null,null,null],now=new Date();now.setDate(1);
+ for(let i=0;i<3;i++)if(f[i]>=c[i])eta[i]=0;
+ const m=S.set.mon,p=S.set.pct/100;if(m<=0)return{eta,f};
+ const sim=f.slice();
+ for(let k=1;k<=360&&eta.some(x=>x===null);k++){const sp=sim[0]>=c[0]&&sim[1]>=c[1]?0:m*p;sim[2]+=sp;pour(sim,c,m-sp);for(let i=0;i<3;i++)if(eta[i]===null&&sim[i]>=c[i])eta[i]=k}
+ return{eta,f}}
+const etaDate=k=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+k);return d};
+const etaText=k=>k===null?"مش محسوب":k===0?"✅ خلص":monName(etaDate(k));
+function current(){const c=costs(),f=alloc();for(let i=0;i<3;i++)if(f[i]<c[i])return i;return 2}
+
+// ---------- 3D ----------
+let R=null,scene,cam,root,goalSel=current(),drag=null,rotY=0.6,anim=0;
+function initGL(){if(R||!window.THREE)return;const st=$("stage");
+ try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){R=null;st.insertAdjacentHTML("afterbegin",'<div class="empty" style="padding-top:120px">المجسمات مش مدعومة على الجهاز ده</div>');return}
+ R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));st.prepend(R.domElement);
+ scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(38,1,0.1,100);cam.position.set(0,2.6,6.2);cam.lookAt(0,0.6,0);
+ scene.add(new THREE.AmbientLight(0xffffff,0.55));const dl=new THREE.DirectionalLight(0xffffff,0.9);dl.position.set(3,6,4);scene.add(dl);
+ const pl=new THREE.PointLight(0xa3e635,0.6,20);pl.position.set(-3,2,3);scene.add(pl);
+ const ground=new THREE.Mesh(new THREE.CircleGeometry(2.6,48),new THREE.MeshStandardMaterial({color:0x14241b,roughness:1}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+ const el=R.domElement;
+ el.addEventListener("pointerdown",e=>{drag={x:e.clientX,r:rotY};el.setPointerCapture(e.pointerId)});
+ el.addEventListener("pointermove",e=>{if(!drag)return;rotY=drag.r+(e.clientX-drag.x)*0.012;draw()});
+ const end=()=>drag=null;el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+ new ResizeObserver(()=>size()).observe(st);size()}
+function size(){if(!R)return;const st=$("stage"),w=st.clientWidth,h=st.clientHeight;if(!w)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}
+function draw(){if(!R)return;if(root)root.rotation.y=rotY;R.render(scene,cam)}
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.05},o));
+const ghostM=()=>new THREE.MeshBasicMaterial({color:0x3a5c46,wireframe:true,transparent:true,opacity:.35});
+function box(w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);return m}
+function ghost(w,h,d,x,y,z){return box(w,h,d,ghostM(),x,y,z)}
+function signTex(text){const c=document.createElement("canvas");c.width=256;c.height=96;const g=c.getContext("2d");g.fillStyle="#a3e635";g.fillRect(0,0,256,96);g.fillStyle="#132006";g.font="800 46px Cairo, Tahoma";g.textAlign="center";g.textBaseline="middle";g.direction="rtl";g.fillText(text,128,50);const t=new THREE.CanvasTexture(c);return t}
+function buildRing(p){const g=new THREE.Group();
+ const base=new THREE.Mesh(new THREE.TorusGeometry(1,.12,20,96),new THREE.MeshBasicMaterial({color:0x2c4a37,wireframe:true,transparent:true,opacity:.45}));g.add(base);
+ if(p>0.005){const arc=new THREE.Mesh(new THREE.TorusGeometry(1,.14,24,120,Math.PI*2*Math.min(1,p)),M(0xf5c542,{metalness:.9,roughness:.25,emissive:0x3a2a00}));arc.rotation.z=Math.PI/2;g.add(arc)}
+ if(p>=1){const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.32,0),M(0xe0fbff,{metalness:.1,roughness:.05,emissive:0x5fb7cf,emissiveIntensity:.6}));gem.position.y=1.32;gem.scale.y=1.2;g.add(gem);
+  const seat=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,.18,16),M(0xf5c542,{metalness:.9,roughness:.25}));seat.position.y=1.08;g.add(seat)}
+ g.position.y=1.25;g.rotation.x=.12;return g}
+function buildHouse(p){const g=new THREE.Group(),concrete=M(0x9aa39d),warm=p>=1?M(0xe9d8b4):M(0xb9bfbb);
+ const parts=[[.05,()=>box(2.6,.15,2,M(0x6b7280),0,.075,0),()=>ghost(2.6,.15,2,0,.075,0)],
+  [.25,()=>box(2.4,1,1.8,warm,0,.65,0),()=>ghost(2.4,1,1.8,0,.65,0)],
+  [.45,()=>box(2.4,.9,1.8,warm,0,1.6,0),()=>ghost(2.4,.9,1.8,0,1.6,0)],
+  [.65,()=>{const r=new THREE.Mesh(new THREE.ConeGeometry(1.9,.9,4),M(0xb45309,{roughness:.8}));r.position.y=2.5;r.rotation.y=Math.PI/4;r.scale.z=.8;return r},()=>{const r=new THREE.Mesh(new THREE.ConeGeometry(1.9,.9,4),ghostM());r.position.y=2.5;r.rotation.y=Math.PI/4;r.scale.z=.8;return r}]];
+ for(const [t,real,gh] of parts)g.add(p>=t?real():gh());
+ if(p>=.85){const glass=M(0x7dd3fc,{emissive:0x1e3a5f,roughness:.2});
+  [[-.7,.7],[.7,.7],[-.7,1.6],[0,1.6],[.7,1.6]].forEach(([x,y])=>g.add(box(.42,.38,.05,glass,x,y,.92)));
+  g.add(box(.42,.7,.06,M(0x7c4a1e),0,.5,.92))}
+ if(p>=1){const tree=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),M(0x4d7c0f));tree.position.set(1.7,.75,.6);g.add(tree);g.add(box(.08,.5,.08,M(0x7c4a1e),1.7,.3,.6))}
+ g.scale.setScalar(.78);return g}
+function buildShop(p){const g=new THREE.Group(),wall=M(0xd6d3d1),dark=M(0x1f2937);
+ const W=2.6,D=1.8,H=1.5;
+ g.add(p>=.05?box(W,.08,D,M(0x57534e),0,.04,0):ghost(W,.08,D,0,.04,0));
+ g.add(p>=.2?box(W,H,.08,wall,0,H/2+.08,-D/2):ghost(W,H,.08,0,H/2+.08,-D/2));
+ if(p>=.35){g.add(box(.08,H,D,wall,-W/2,H/2+.08,0));g.add(box(.08,H,D,wall,W/2,H/2+.08,0));
+  const gl=new THREE.Mesh(new THREE.BoxGeometry(W,H,.03),new THREE.MeshStandardMaterial({color:0x9bd5ff,transparent:true,opacity:.18,roughness:.05}));gl.position.set(0,H/2+.08,D/2);g.add(gl)}
+ else{g.add(ghost(.08,H,D,-W/2,H/2+.08,0));g.add(ghost(.08,H,D,W/2,H/2+.08,0))}
+ if(p>=.5){for(let s=0;s<3;s++){const y=.5+s*.42;g.add(box(1.8,.05,.32,M(0xfafaf9),0,y,-D/2+.22));
+   for(let k=0;k<5;k++){const ring=M(k%2?0xf5c542:0x111827,{metalness:.6,roughness:.3});
+    [-.07,.07].forEach(dx=>{const l=new THREE.Mesh(new THREE.TorusGeometry(.05,.012,8,20),ring);l.position.set(-.7+k*.35+dx,y+.08,-D/2+.24);g.add(l)})}}}
+ if(p>=.7){g.add(box(1.1,.55,.45,M(0x1a2b22),.4,.36,.35));g.add(box(.34,.3,.3,M(0xe5e7eb),.65,.79,.35));g.add(box(.22,.12,.02,M(0x22d3ee,{emissive:0x0e7490}),.65,.86,.51))}
+ if(p>=.9){const s=new THREE.Mesh(new THREE.BoxGeometry(1.6,.38,.06),new THREE.MeshStandardMaterial({map:signTex("المحل"),emissive:0x2a3d0a}));s.position.set(0,H+.35,D/2+.02);g.add(s)}
+ if(p>=1){for(let k=-1;k<=1;k++){const b=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshBasicMaterial({color:0xfff7c2}));b.position.set(k*.8,H+.02,0);g.add(b)}
+  const pl=new THREE.PointLight(0xfff1b8,.8,6);pl.position.set(0,H,.2);g.add(pl)}
+ return g}
+function show3D(){if(!R)return;if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+ const c=costs(),f=alloc(),p=Math.min(1,f[goalSel]/c[goalSel]);
+ root=[buildRing,buildHouse,buildShop][goalSel](p);scene.add(root);
+ cancelAnimationFrame(anim);const t0=performance.now(),from=rotY-1.2;
+ const step=t=>{const k=Math.min(1,(t-t0)/900);rotY=from+1.2*(1-Math.pow(1-k,3));draw();if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+
+// ---------- render ----------
+const stageText=[[[0,"لسه بنبدأ"],[.3,"بنجمع للشبكة"],[.7,"قربنا جداً"],[1,"💍 الخاتم جاهز!"]],
+ [[0,"الأرض فاضية"],[.05,"🧱 الأساس"],[.25,"الدور الأرضي"],[.45,"الدور التاني"],[.65,"السقف"],[.85,"شبابيك وأبواب"],[1,"🎉 البيت جاهز للسكن!"]],
+ [[0,"لسه بنبدأ"],[.05,"الأرضية"],[.2,"الحيطة"],[.35,"الواجهة"],[.5,"الرفوف"],[.7,"الماكينة والكاونتر"],[.9,"اليافطة"],[1,"🎉 المحل جاهز للافتتاح!"]]];
+function renderHome(){const c=costs(),{eta,f}=project(),i=goalSel,p=Math.min(1,f[i]/c[i]);
+ document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.g===i));
+ $("gPct").textContent=ar(Math.floor(p*100))+"٪";$("gAmt").textContent=`${fmt(Math.min(f[i],c[i]))} من ${fmt(c[i])} ريال`;
+ $("gEta").textContent=etaText(eta[i]);$("gBar").style.width=(p*100)+"%";
+ let st="";for(const [t,s] of stageText[i])if(p>=t)st=s;$("gStage").textContent="المرحلة: "+st;show3D()}
+function renderGoals(){const c=costs(),{eta,f}=project(),cur=current();
+ $("goalsList").innerHTML=GOALS.map((g,i)=>{const p=Math.min(1,f[i]/c[i]);return `<div class="goal ${p>=1?"done":i===cur?"now":""}"><div class="em">${g.em}</div><div style="flex:1"><div class="row"><b style="font:800 18px Cairo">${g.name}</b><span class="note" style="flex:none">${etaText(eta[i])}</span></div><div class="bar"><i style="width:${p*100}%"></i></div><div class="note">${fmt(Math.min(f[i],c[i]))} / ${fmt(c[i])} ريال · ${ar(Math.floor(p*100))}٪</div></div></div>`}).join("");
+ $("cWed").querySelector("span").textContent=fmt(S.set.wed);$("cHouse").querySelector("span").textContent=fmt(S.set.house);
+ $("cShop").querySelector("span").textContent=fmt(S.set.shopEGP);$("cRate").querySelector("span").textContent=ar(S.set.rate.toFixed(1));
+ $("cPct").querySelector("span").textContent=ar(S.set.pct)+"٪";$("cSaved0").querySelector("span").textContent=fmt(S.set.saved0)}
+function renderPlan(){const c=costs(),{eta,f}=project();const total=S.set.saved0+S.entries.reduce((a,e)=>a+e.amount,0);
+ $("pTotal").textContent=fmt(total);const left=Math.max(0,c[0]+c[1]+c[2]-total);$("pLeft").textContent=fmt(left)+" ريال";
+ const rows=[["📍 النهارده",monName(new Date()),true]].concat(GOALS.map((g,i)=>[g.em+" "+g.name,etaText(eta[i]),f[i]>=c[i]]));
+ $("tl").innerHTML=rows.map(r=>`<div class="${r[2]?"ok":""}"><b>${r[0]}</b><div class="note">${r[1]}</div></div>`).join("");
+ $("tlNote").textContent=S.set.mon>0?`الحسبة على ادخار ${fmt(S.set.mon)} ريال في الشهر${S.set.pct?` و${ar(S.set.pct)}٪ للمحل`:""}.`:"حط الادخار الشهري من الإعدادات عشان المواعيد تتحسب.";
+ drawChart()}
+function drawChart(){const cv=$("chart"),dpr=Math.min(devicePixelRatio||1,1.75),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,w,h);
+ const by={};for(const e of S.entries){const k=e.date.slice(0,7);by[k]=(by[k]||0)+e.amount}
+ const keys=Object.keys(by).sort().slice(-12);if(!keys.length){g.fillStyle="#9fb8a8";g.font="15px 'IBM Plex Sans Arabic'";g.textAlign="center";g.fillText("أول ما تسجّل ادخار هيظهر هنا",w/2,h/2);$("chNote").textContent="";return}
+ const mx=Math.max(S.set.mon,...keys.map(k=>by[k]))*1.15,bw=Math.min(56,(w-20)/keys.length);
+ if(S.set.mon>0){const y=h-24-(S.set.mon/mx)*(h-40);g.strokeStyle="#f5c542";g.setLineDash([5,4]);g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();g.setLineDash([])}
+ keys.forEach((k,i)=>{const v=by[k],bh=(v/mx)*(h-40),x=w-10-(i+1)*bw+bw*.18;g.fillStyle=v>=S.set.mon?"#a3e635":"#65a30d";g.fillRect(x,h-24-bh,bw*.64,bh);
+  g.fillStyle="#9fb8a8";g.font="11px 'IBM Plex Sans Arabic'";g.textAlign="center";g.fillText(ar(+k.slice(5)),x+bw*.32,h-8)});
+ const avg=keys.reduce((a,k)=>a+by[k],0)/keys.length;$("chNote").textContent=`متوسطك ${fmt(avg)} ريال في الشهر · الخط الأصفر هدفك الشهري`}
+function renderLog(){const q=$("lq").value.trim();const list=sorted().reverse().filter(e=>!q||(ar(e.amount)+e.amount+e.note+e.date+monName(new Date(e.date))).includes(q)||ar(e.date).includes(q));
+ $("list").innerHTML=list.length?list.map(e=>`<div class="rec"><div class="d"><b>${fmt(e.amount)}</b> <span class="note">ريال</span><div class="note">${ar(e.date)}${e.note?" · "+esc(e.note):""}</div></div><button data-ed="${e.id}" aria-label="تعديل">✏️</button><button data-del="${e.id}" aria-label="مسح">🗑️</button></div>`).join(""):`<div class="empty">لسه مفيش ادخار متسجل</div>`}
+function renderSet(){$("cMon").querySelector("span").textContent=fmt(S.set.mon)+" ريال";$("cDay").querySelector("span").textContent="يوم "+ar(S.set.day);
+ $("cHr").querySelector("span").textContent=ar(S.set.hr)+":٠٠";$("cOn").querySelector("span").textContent=S.set.remOn?"شغّال ✅":"مقفول";
+ $("remNote").textContent=NATIVE?"هفكرك كل شهر في يوم القبض تسجّل ادخارك.":"التذكير بيشتغل في تطبيق الـ APK بس.";
+ $("apiIn").value=api();$("apiNote").textContent=api()?"✅ متوصل بالشيت، وأي ادخار بتسجله بيتحفظ هناك.":"لسه مش متوصل بالشيت. البيانات محفوظة على الموبايل لحد ما تربطه."}
+function renderAll(){renderHome();renderGoals();renderPlan();renderLog();renderSet()}
+
+// ---------- nav ----------
+function go(v){document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));scrollTo(0,0);
+ if(v==="plan")renderPlan();if(v==="log")renderLog();if(v==="goals")renderGoals();if(v==="set")renderSet();if(v==="home"){renderHome();setTimeout(size,30)}
+ if(v!=="home"&&history.state?.v!==v)history.pushState({v},"","#"+v)}
+addEventListener("popstate",e=>go(e.state?.v||"home"));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){if(b.dataset.go==="add")startAdd();go(b.dataset.go)}});
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;goalSel=+b.dataset.g;renderHome()});
+
+// ---------- wheel ----------
+let pick=null;
+function openWheel(title,vals,cur,cb,lab=v=>fmt(v)){pick={vals,cb,val:cur};$("pTitle").textContent=title;
+ const w=$("wheel");w.innerHTML=`<div class="pad"></div><div class="pad"></div>`+vals.map((v,i)=>`<div data-i="${i}">${lab(v)}</div>`).join("")+`<div class="pad"></div><div class="pad"></div>`;
+ $("sheet").classList.add("on");let i=vals.indexOf(cur);if(i<0)i=vals.reduce((b,v,k)=>Math.abs(v-cur)<Math.abs(vals[b]-cur)?k:b,0);w.scrollTop=i*50;mark()}
+function mark(){const w=$("wheel"),i=Math.min(pick.vals.length-1,Math.max(0,Math.round(w.scrollTop/50))),v=pick.vals[i];
+ w.querySelectorAll("[data-i]").forEach(d=>d.classList.toggle("sel",+d.dataset.i===i));if(v!==pick.val){pick.val=v;pick.cb(v)}}
+let wst;$("wheel").addEventListener("scroll",()=>{clearTimeout(wst);wst=setTimeout(mark,90)});
+$("pDone").addEventListener("click",()=>{mark();$("sheet").classList.remove("on");save();pushSettings();renderAll()});
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("pDone").click()});
+const range=(a,b,s)=>{const r=[];for(let v=a;v<=b+1e-9;v+=s)r.push(Math.round(v*10)/10);return r};
+const setCell=(id,title,vals,key,lab)=>$(id).addEventListener("click",()=>openWheel(title,vals,S.set[key],v=>{S.set[key]=v;renderGoals();renderSet()},lab));
+setCell("cMon","الادخار الشهري (ريال)",range(0,15000,100),"mon");
+setCell("cWed","تكلفة الجواز (ريال)",range(0,400000,1000),"wed");
+setCell("cHouse","تكلفة البيت (ريال)",range(0,1000000,1000),"house");
+setCell("cShop","ميزانية المحل (جنيه)",range(100000,3000000,25000),"shopEGP");
+setCell("cRate","سعر الريال (جنيه)",range(8,40,.1),"rate",v=>ar(v.toFixed(1)));
+setCell("cPct","نسبة للمحل كل شهر",range(0,50,5),"pct",v=>ar(v)+"٪");
+setCell("cSaved0","المدخر قبل التطبيق (ريال)",range(0,500000,500),"saved0");
+setCell("cDay","يوم القبض",range(1,31,1),"day",v=>"يوم "+ar(v));
+setCell("cHr","الساعة",range(0,23,1),"hr",v=>ar(v)+":٠٠");
+
+// ---------- add / edit ----------
+let editId=null,amt=0;
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function showAmt(){$("cAmt").querySelector("span").textContent=fmt(amt)+" ريال"}
+function startAdd(e){editId=e?e.id:null;amt=e?e.amount:S.set.mon;$("aDate").value=e?e.date:today();$("aNote").value=e?e.note:"";
+ $("addTitle").textContent=e?"تعديل الادخار ✏️":"سجّل ادخار الشهر 💰";$("aCancel").style.display=e?"block":"none";showAmt()}
+$("cAmt").addEventListener("click",()=>openWheel("المبلغ (ريال)",range(0,20000,100),amt,v=>{amt=v;showAmt()}));
+$("aSave").addEventListener("click",()=>{if(amt<=0){toast("اختار المبلغ الأول");return}const date=$("aDate").value||today(),note=$("aNote").value.trim();
+ const before=current(),c=costs(),fb=alloc();
+ if(editId){const e=S.entries.find(x=>x.id===editId);Object.assign(e,{amount:amt,date,note});queue("update",e)}
+ else{const e={id:Date.now().toString(36),amount:amt,date,note};S.entries.push(e);queue("save",e)}
+ save();const fa=alloc();let msg=editId?"✅ اتعدّل":"✅ اتسجّل، برافو عليك 👏";
+ for(let i=0;i<3;i++)if(fb[i]<c[i]&&fa[i]>=c[i])msg=`🎉 مبروك! هدف ${GOALS[i].name} اكتمل`;
+ goalSel=current();editId=null;go("home");toast(msg)});
+$("aCancel").addEventListener("click",()=>{editId=null;go("log")});
+$("lq").addEventListener("input",renderLog);
+$("list").addEventListener("click",e=>{const ed=e.target.closest("[data-ed]"),del=e.target.closest("[data-del]");
+ if(ed){startAdd(S.entries.find(x=>x.id===ed.dataset.ed));go("add");return}
+ if(del){if(!del.classList.contains("sure")){del.classList.add("sure");del.textContent="؟";setTimeout(()=>{del.classList.remove("sure");del.textContent="🗑️"},2500);return}
+  const x=S.entries.find(y=>y.id===del.dataset.del);S.entries=S.entries.filter(y=>y!==x);queue("delete",x);save();renderLog();toast("اتمسح")}});
+
+// ---------- sheet sync ----------
+const api=()=>S.set.api||API_DEFAULT;
+function setSync(s){$("sync").className="sync "+s}
+function queue(action,entry){S.queue.push({action,entry});save();flush()}
+async function call(body){const r=await fetch(api(),{method:"POST",body:JSON.stringify(Object.assign({token:TOKEN},body))});const j=await r.json();
+ if(!j.ok){if(String(j.error).includes("unknown action"))throw new Error("كود الشيت لسه قديم — حدّثه وانشره إصدار جديد");throw new Error(j.error||"خطأ")}return j}
+let flushing=false;
+async function flush(){if(!api()){setSync("");return}if(flushing)return;if(!S.queue.length){setSync("ok");return}
+ if(!navigator.onLine){setSync("wait");return}flushing=true;setSync("wait");
+ try{while(S.queue.length){await call(S.queue[0]);S.queue.shift();save()}setSync("ok")}catch(e){setSync("off");toast("⚠️ الشيت: "+e.message)}finally{flushing=false}}
+let setT;function pushSettings(){if(!api())return;clearTimeout(setT);setT=setTimeout(()=>{const s=Object.assign({},S.set);delete s.api;call({action:"settings",settings:s}).catch(()=>{})},800)}
+async function pull(silent){if(!api())return;try{const j=await call({action:"list"});
+ if(Array.isArray(j.entries)){const pend=new Set(S.queue.map(q=>q.entry.id));const local=S.entries.filter(e=>pend.has(e.id));
+  S.entries=j.entries.filter(e=>e.id&&!pend.has(e.id)).map(e=>({id:String(e.id),date:String(e.date),amount:+e.amount||0,note:e.note||""})).concat(local)}
+ if(j.settings&&Object.keys(j.settings).length){const a=S.set.api;S.set=Object.assign({},S.set,j.settings,{api:a})}
+ save();renderAll();setSync("ok");if(!silent)toast("✅ اتسحبت البيانات من الشيت")}catch(e){setSync("off");if(!silent)toast("⚠️ "+e.message)}}
+addEventListener("online",flush);
+$("apiSave").addEventListener("click",async()=>{const u=$("apiIn").value.trim();if(u&&!/^https:\/\/script\.google\.com\//.test(u)){toast("الرابط لازم يبدأ بـ script.google.com");return}
+ S.set.api=u;save();renderSet();if(u){await pull(false);flush()}});
+$("pull").addEventListener("click",()=>pull(false));
+
+// ---------- reminder ----------
+const NATIVE=!!(window.Android&&Android.setReminder);
+function applyRem(){if(!NATIVE)return;try{if(S.set.remOn)Android.setReminder(S.set.day,S.set.hr);else Android.cancelReminder()}catch(e){toast("حصلت مشكلة في التذكير")}}
+$("cOn").addEventListener("click",()=>{if(!NATIVE){toast("التذكير في تطبيق الـ APK بس");return}S.set.remOn=!S.set.remOn;save();applyRem();renderSet();
+ toast(S.set.remOn?`🔔 هفكرك يوم ${ar(S.set.day)} من كل شهر`:"اتقفل التذكير")});
+$("pDone").addEventListener("click",applyRem);
+
+// ---------- backup ----------
+$("bkCopy").addEventListener("click",async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({set:S.set,entries:S.entries}))));
+ try{await navigator.clipboard.writeText(code);toast("✅ اتنسخ الكود")}catch(e){$("bkIn").value=code;$("bkIn").select();toast("انسخ الكود من الخانة")}});
+$("bkLoad").addEventListener("click",()=>{try{const x=JSON.parse(decodeURIComponent(escape(atob($("bkIn").value.trim()))));if(!x||!Array.isArray(x.entries))throw 0;
+ S.set=Object.assign({},DEF.set,x.set);S.entries=x.entries;save();renderAll();toast("✅ رجعت بياناتك");go("home")}catch(e){toast("الكود مش صحيح")}});
+
+// ---------- updates ----------
+async function checkUpd(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const j=await r.json();
+ if(j.v>APP_V){$("badge").style.display="block";$("upd").dataset.notes=JSON.stringify(j.notes||[])}}catch(e){}}
+$("upd").addEventListener("click",()=>{if($("badge").style.display!=="block"){toast("✅ عندك آخر إصدار");checkUpd();return}
+ const notes=JSON.parse($("upd").dataset.notes||"[]"),ok=document.createElement("div");ok.className="sheet on";
+ ok.innerHTML=`<div class="panel"><h3>🆕 الجديد في التحديث</h3><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><button class="btn" id="uNow">حدّث دلوقتي</button><button class="btn ghost" id="uLater">بعدين</button></div>`;
+ document.body.appendChild(ok);ok.querySelector("#uLater").onclick=()=>ok.remove();
+ ok.querySelector("#uNow").onclick=async()=>{try{localStorage.setItem("g3-updated",JSON.stringify(notes));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}});
+try{const u=JSON.parse(localStorage.getItem("g3-updated")||"null");if(u){localStorage.removeItem("g3-updated");setTimeout(()=>toast("✅ اتحدّث: "+u.join("، ")),400)}}catch(e){}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+history.replaceState({v:"home"},"","#");initGL();renderAll();applyRem();checkUpd();flush();pull(true);
+</script>
+</body>
+</html>
