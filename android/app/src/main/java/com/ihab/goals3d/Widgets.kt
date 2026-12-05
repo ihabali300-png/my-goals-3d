@@ -219,21 +219,16 @@ private fun StepButton(label: String, onClick: () -> Unit) {
 @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
 fun Stage3D(goal: Int, progress: Double, modifier: Modifier = Modifier) {
-    val holder = remember { arrayOfNulls<WebView>(1) }
-    val ready = remember { mutableStateOf(false) }
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(300.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Brush.radialGradient(listOf(Color(0xFF1D3326), C.bg), radius = 700f))
-    ) {
+    // Latest values, read by the page once it has loaded.
+    val latest = remember { doubleArrayOf(0.0, 0.0, 0.0) } // goal, progress, ready
+    latest[0] = goal.toDouble(); latest[1] = progress
+    Box(modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(16.dp)).background(C.bg)) {
         AndroidView(
             factory = { ctx ->
                 WebView(ctx).apply {
-                    setBackgroundColor(AColor.TRANSPARENT)
+                    setBackgroundColor(AColor.parseColor("#0b1410"))
                     settings.javaScriptEnabled = true
-                    settings.allowFileAccess = false
+                    settings.allowFileAccess = true
                     isVerticalScrollBarEnabled = false
                     isHorizontalScrollBarEnabled = false
                     overScrollMode = WebView.OVER_SCROLL_NEVER
@@ -242,15 +237,15 @@ fun Stage3D(goal: Int, progress: Double, modifier: Modifier = Modifier) {
                         false
                     }
                     webViewClient = object : WebViewClient() {
-                        override fun onPageFinished(view: WebView, url: String) { ready.value = true }
+                        override fun onPageFinished(view: WebView, url: String) {
+                            latest[2] = 1.0
+                            view.evaluateJavascript("show(${latest[0].toInt()},${latest[1]})", null)
+                        }
                     }
                     loadUrl("file:///android_asset/stage.html")
-                    holder[0] = this
                 }
             },
-            update = { web ->
-                if (ready.value) web.evaluateJavascript("show($goal,$progress)", null)
-            },
+            update = { web -> if (latest[2] > 0) web.evaluateJavascript("show($goal,$progress)", null) },
             modifier = Modifier.matchParentSizeCompat()
         )
         Text(

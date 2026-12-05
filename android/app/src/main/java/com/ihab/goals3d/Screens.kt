@@ -554,7 +554,11 @@ fun SettingsScreen(st: AppState, vm: AppViewModel, ask: (NumberAsk) -> Unit, onR
         }
         Panel {
             Text("📊 ربط جوجل شيت", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
-            Note(if (vm.api.isNotBlank()) "✅ متوصل بالشيت، وأي ادخار بتسجله بيتحفظ هناك. والبيانات محفوظة على الموبايل كمان لو النت فصل." else "")
+            val err by vm.syncErr.collectAsState()
+            val sy by vm.sync.collectAsState()
+            if (err.isNotEmpty()) Note("⚠️ آخر محاولة: $err", color = C.red)
+            else if (sy == SyncState.OK) Note("✅ متوصل بالشيت، وأي ادخار بتسجله بيتحفظ هناك.")
+            else Note("⏳ لسه بيتصل بالشيت… بياناتك محفوظة على الموبايل.")
             Gap(8)
             AppField(apiIn, { apiIn = it }, "رابط Web App (سيبه فاضي للرابط الأساسي)", ltr = true)
             Gap(8)

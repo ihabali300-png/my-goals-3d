@@ -28,6 +28,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _sync = MutableStateFlow(SyncState.IDLE)
     val sync: StateFlow<SyncState> = _sync.asStateFlow()
 
+    private val _syncErr = MutableStateFlow("")
+    val syncErr: StateFlow<String> = _syncErr.asStateFlow()
+
+    private fun failed(e: Exception) {
+        _syncErr.value = when (e) {
+            is SheetException -> e.message ?: "خطأ في الشيت"
+            is java.net.UnknownHostException -> "مفيش نت"
+            is java.net.SocketTimeoutException -> "الشيت اتأخر في الرد"
+            else -> (e.javaClass.simpleName + ": " + (e.message ?: ""))
+        }
+    }
+
     private val _update = MutableStateFlow<Release?>(null)
     val update: StateFlow<Release?> = _update.asStateFlow()
 
@@ -125,10 +137,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     persist()
                 }
                 _sync.value = SyncState.OK
+                _syncErr.value = ""
             } catch (e: SheetException) {
+                failed(e)
                 _sync.value = SyncState.OFF
                 toast("⚠️ الشيت: ${e.message}")
             } catch (e: Exception) {
+                failed(e)
                 _sync.value = SyncState.WAIT // offline: retry later
             } finally {
                 flushing = false
@@ -159,10 +174,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 _state.value = next
                 persist()
                 if (next.queue.isNotEmpty()) flush() else _sync.value = SyncState.OK
+                _syncErr.value = ""
                 if (!silent) toast("✅ اتسحبت البيانات من الشيت")
             } catch (e: Exception) {
+                failed(e)
                 _sync.value = if (e is SheetException) SyncState.OFF else SyncState.WAIT
-                if (!silent) toast("⚠️ ${e.message ?: "مفيش نت"}")
+                if (!silent) toast("⚠️ ${_syncErr.value}")
             }
         }
     }

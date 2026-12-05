@@ -21,39 +21,41 @@ object Net {
         instanceFollowRedirects = true
     }
 
-    /** POST to the Apps Script web app. Apps Script answers with a redirect to the JSON result. */
+    /** POST to the Apps Script web app. It answers with a 302 to googleusercontent, which we GET. */
     suspend fun sheet(api: String, body: JSONObject): JSONObject = withContext(Dispatchers.IO) {
         body.put("token", TOKEN)
         val c = open(api)
-        try {
-            c.requestMethod = "POST"
-            c.doOutput = true
-            c.setRequestProperty("Content-Type", "text/plain;charset=utf-8")
-            c.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-            var code = c.responseCode
-            var conn = c
-            // Follow a cross-host redirect manually if the platform didn't.
-            var hops = 0
-            while (code in 300..399 && hops < 5) {
-                val loc = conn.getHeaderField("Location") ?: break
-                conn.disconnect()
-                conn = open(loc)
-                code = conn.responseCode
-                hops++
-            }
-            val text = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
+        c.instanceFollowRedirects = false
+        c.readTimeout = 60000
+        c.requestMethod = "POST"
+        c.doOutput = true
+        c.setRequestProperty("Content-Type", "text/plain;charset=utf-8")
+        c.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+        var code = c.responseCode
+        var conn = c
+        var hops = 0
+        while (code in 300..399 && hops < 5) {
+            val loc = conn.getHeaderField("Location") ?: break
             conn.disconnect()
-            val j = try { JSONObject(text) } catch (e: Exception) { throw SheetException("رد غريب من الشيت (كود $code)") }
-            if (!j.optBoolean("ok")) {
-                val err = j.optString("error", "خطأ")
-                if (err.contains("unknown action")) throw SheetException("كود الشيت لسه قديم — حدّثه وانشره إصدار جديد")
-                if (err == "token") throw SheetException("الرمز السري مش مطابق")
-                throw SheetException(err)
-            }
-            j
-        } finally {
-            c.disconnect()
+            conn = open(loc)
+            conn.instanceFollowRedirects = false
+            conn.readTimeout = 60000
+            code = conn.responseCode
+            hops++
         }
+        val text = try {
+            (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
+        } finally { conn.disconnect() }
+        val j = try { JSONObject(text) } catch (e: Exception) {
+            throw SheetException(if (text.contains("<html", true)) "الشيت محتاج يتنشر لـ Anyone (كود $code)" else "رد غريب من الشيت (كود $code)")
+        }
+        if (!j.optBoolean("ok")) {
+            val err = j.optString("error", "خطأ")
+            if (err.contains("unknown action")) throw SheetException("كود الشيت لسه قديم — حدّثه وانشره إصدار جديد")
+            if (err == "token") throw SheetException("الرمز السري مش مطابق")
+            throw SheetException(err)
+        }
+        j
     }
 
     suspend fun latestRelease(): Release? = withContext(Dispatchers.IO) {
