@@ -1,7 +1,9 @@
 // أهدافي 3D — Apps Script (اربطه بشيت جديد: Extensions → Apps Script)
 const TOKEN = 'goals3d-ihab';
+const SHEET_ID = ''; // لو السكريبت مستقل حط ID الشيت هنا
+const book_ = () => SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive();
 function sh_(name, head) {
-  const ss = SpreadsheetApp.getActive();
+  const ss = book_();
   let s = ss.getSheetByName(name);
   if (!s) { s = ss.insertSheet(name); s.appendRow(head); s.setFrozenRows(1); s.setRightToLeft(true); }
   return s;
