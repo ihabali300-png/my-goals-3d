@@ -1,6 +1,8 @@
 name: Screenshots
 on:
   workflow_dispatch:
+  push:
+    branches: [native]
 permissions:
   contents: write
 jobs:
