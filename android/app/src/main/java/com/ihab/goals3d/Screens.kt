@@ -119,7 +119,7 @@ fun App(vm: AppViewModel, onReminder: (Settings) -> Unit) {
                 Snackbar(d, containerColor = C.lime, contentColor = C.limeInk, actionColor = C.limeInk, shape = RoundedCornerShape(14.dp))
             }
         },
-        topBar = {
+        topBar = { Column {
             Row(
                 Modifier.fillMaxWidth().background(C.bg).statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -137,7 +137,7 @@ fun App(vm: AppViewModel, onReminder: (Settings) -> Unit) {
                 }
             }
             HorizontalDivider(color = C.line)
-        }
+        } }
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             AnimatedContent(
