@@ -185,3 +185,11 @@ fun monthOf(iso: String): String {
     val m = p.getOrNull(1)?.toIntOrNull() ?: return ""
     return MONTHS.getOrElse(m - 1) { "" } + " " + ar(p[0])
 }
+
+/** "2026-11-27" -> "٢٧ نوفمبر ٢٠٢٦" */
+fun dayText(iso: String): String {
+    val p = iso.split("-")
+    val d = p.getOrNull(2)?.toIntOrNull() ?: return ar(iso)
+    val m = p.getOrNull(1)?.toIntOrNull() ?: return ar(iso)
+    return ar(d) + " " + MONTHS.getOrElse(m - 1) { "" } + " " + ar(p[0])
+}

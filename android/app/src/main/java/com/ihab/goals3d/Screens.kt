@@ -307,8 +307,8 @@ fun AddScreen(st: AppState, edit: Entry?, ask: (NumberAsk) -> Unit, onBack: () -
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text("📅", fontSize = 20.sp); HGap()
-            Text(ar(date), modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
-            Note(monthOf(date))
+            Text(dayText(date), modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+            Note(if (date == todayIso()) "النهارده" else "غيّر التاريخ")
         }
         AppField(note, { note = it }, "ملاحظة (اختياري)")
         PrimaryButton("✓ احفظ") {
@@ -412,7 +412,7 @@ private fun MonthChart(st: AppState) {
 fun LogScreen(st: AppState, onBack: () -> Unit, onEdit: (Entry) -> Unit, onDelete: (Entry) -> Unit) {
     var q by remember { mutableStateOf("") }
     val list = Calc.sorted(st).reversed().filter { e ->
-        q.isBlank() || listOf(fmt(e.amount), ar(e.amount.toLong()), e.amount.toLong().toString(), e.note, e.date, ar(e.date), monthOf(e.date)).any { it.contains(q.trim()) }
+        q.isBlank() || listOf(fmt(e.amount), ar(e.amount.toLong()), e.amount.toLong().toString(), e.note, e.date, ar(e.date), dayText(e.date)).any { it.contains(q.trim()) }
     }
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("→ رجوع", color = C.lime, fontWeight = FontWeight.SemiBold, modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onBack).padding(vertical = 8.dp, horizontal = 4.dp))
@@ -431,7 +431,7 @@ fun LogScreen(st: AppState, onBack: () -> Unit, onEdit: (Entry) -> Unit, onDelet
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text(fmt(e.amount), color = C.lime, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp); HGap(6); Note("ريال")
                             }
-                            Note(ar(e.date) + (if (e.note.isNotBlank()) " · ${e.note}" else ""))
+                            Note(dayText(e.date) + (if (e.note.isNotBlank()) " · ${e.note}" else ""))
                         }
                         SmallIcon("✏️") { onEdit(e) }
                         HGap(8)
