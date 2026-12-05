@@ -52,6 +52,6 @@ private val type = Typography(
 @Composable
 fun GoalsTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = scheme, typography = type) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, content = content)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, androidx.compose.material3.LocalContentColor provides C.ink, content = content)
     }
 }
