@@ -175,8 +175,8 @@ details>div{padding:0 16px 14px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const APP_V=1;
-const API_DEFAULT="";
+const APP_V=2;
+const API_DEFAULT="https://script.google.com/macros/s/AKfycbwe_hqKxAbH_MB7Cy8s8ajBOYU-FsXZM8eoFB6etJth0bsUb--BcocJzWnaPxjjF1_bog/exec";
 const TOKEN="goals3d-ihab";
 const $=id=>document.getElementById(id);
 const AR="٠١٢٣٤٥٦٧٨٩";
@@ -371,7 +371,8 @@ let setT;function pushSettings(){if(!api())return;clearTimeout(setT);setT=setTim
 async function pull(silent){if(!api())return;try{const j=await call({action:"list"});
  if(Array.isArray(j.entries)){const pend=new Set(S.queue.map(q=>q.entry.id));const local=S.entries.filter(e=>pend.has(e.id));
   S.entries=j.entries.filter(e=>e.id&&!pend.has(e.id)).map(e=>({id:String(e.id),date:String(e.date),amount:+e.amount||0,note:e.note||""})).concat(local)}
- if(j.settings&&Object.keys(j.settings).length){const a=S.set.api;S.set=Object.assign({},S.set,j.settings,{api:a})}
+ if(j.settings&&Object.keys(j.settings).length){const a=S.set.api,r=S.set.remOn;S.set=Object.assign({},S.set,j.settings,{api:a,remOn:r})}else pushSettings();
+ if(S.entries.length&&!j.entries.length&&!S.queue.length){S.entries.forEach(e=>S.queue.push({action:"save",entry:e}));flush()}
  save();renderAll();setSync("ok");if(!silent)toast("✅ اتسحبت البيانات من الشيت")}catch(e){setSync("off");if(!silent)toast("⚠️ "+e.message)}}
 addEventListener("online",flush);
 $("apiSave").addEventListener("click",async()=>{const u=$("apiIn").value.trim();if(u&&!/^https:\/\/script\.google\.com\//.test(u)){toast("الرابط لازم يبدأ بـ script.google.com");return}
